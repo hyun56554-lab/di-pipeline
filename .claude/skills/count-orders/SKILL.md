@@ -8,8 +8,8 @@ description: 주문 수를 input/context.md의 유효 주문 정의로 세고, �
 입력: 주문 수 질문. 기간이나 필터(캠페인, 상태 등)가 질문에 없으면 데이터 전체 기간(`input/context.md`의 기간)으로 세고, 그렇게 셌다고 적는다.
 
 1. `input/context.md`를 읽어 유효 주문 정의를 확인한다. 아래 기준과 다르면 context.md를 따른다.
-2. `input/data/orders.csv`를 pandas로 읽어 센다. 파이썬은 `C:\Users\Admin\anaconda3\python.exe`로 실행한다. 짐작으로 답하지 않는다.
-   - 스크립트는 스크래치패드에 파일로 쓰고 실행한다. PowerShell `-c`로 넘기면 따옴표가 사라진다.
+2. `input/data/orders.csv`를 pandas로 읽어 센다. 파이썬은 CLAUDE.md에 적힌 경로가 있으면 그것을, 없으면 `python3`, 안 되면 `python`을 쓴다. 그래도 안 되면 사용할 파이썬 경로를 사용자에게 묻는다. 짐작으로 답하지 않는다.
+   - 스크립트는 파일로 저장해 실행한다(셸에서 `-c`로 넘기면 따옴표가 깨질 수 있다).
 3. 제외 기준은 **데이터 전체**에 먼저 적용하고, 그다음에 기간·필터를 건다. 취소 전표와 원주문의 달이 다를 수 있기 때문이다.
    - ① `status == "canceled"`
    - ② `order_id`가 `C`로 시작하는 취소 전표
