@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>신규 고객 재구매</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff;
+  --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10);
+  --up: #006c10; --down: #dc3c3d;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919;
+    --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+    --up: #53c556; --down: #eb6263;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919;
+  --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+  --up: #53c556; --down: #eb6263;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; background: var(--page); color: var(--ink); line-height: 1.5; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px 40px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: flex-end; margin-bottom: 20px; }
+h1 { font-size: 22px; font-weight: 600; }
+.sub { color: var(--ink-2); font-size: 14px; margin-top: 4px; max-width: 640px; }
+.filters { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; }
+.filters label.title { color: var(--ink-2); margin-right: 4px; }
+select { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--axis); border-radius: 999px; cursor: pointer; user-select: none; }
+.chip input { accent-color: var(--ink); }
+.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; margin-bottom: 16px; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 16px 20px; min-width: 0; }
+.kpi-label { font-size: 13px; color: var(--ink-2); }
+.kpi-value { font-size: 30px; font-weight: 600; margin: 2px 0; }
+.kpi-value.hero { font-size: 48px; line-height: 1.1; }
+.kpi-note { font-size: 12px; color: var(--ink-2); }
+.delta-up { color: var(--up); font-weight: 600; }
+.delta-down { color: var(--down); font-weight: 600; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; margin-bottom: 16px; }
+h2 { font-size: 15px; font-weight: 600; }
+.chart-sub { font-size: 12px; color: var(--ink-2); margin: 2px 0 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: inherit; }
+.tick { font-size: 11px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.lbl { font-size: 12px; fill: var(--ink); }
+.lbl2 { font-size: 11px; fill: var(--ink-2); }
+.callout { border-left: 3px solid var(--ink); padding: 8px 12px; margin-bottom: 16px; font-size: 14px; background: var(--surface); border-radius: 0 8px 8px 0; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th { text-align: right; color: var(--ink-2); font-weight: 600; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--axis); cursor: pointer; white-space: nowrap; user-select: none; }
+td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+tr.subtotal td { font-weight: 600; }
+tr.pending td { color: var(--ink-2); }
+footer { font-size: 12px; color: var(--ink-2); margin-top: 20px; }
+footer ul { padding-left: 18px; }
+#tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--ring); box-shadow: 0 4px 16px rgba(0,0,0,.15); border-radius: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.45; display: none; z-index: 10; max-width: 260px; }
+#tip b { font-weight: 600; }
+@media print { .filters { display: none; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>신규 고객 30일 재구매</h1>
+      <p class="sub">첫 구매한 달별로, 첫 유효 주문 후 30일 안에 다시 산 고객의 비율. 매달 새 데이터로 다시 만든다.</p>
+    </div>
+    <div class="sub" id="asof"></div>
+  </header>
+
+  <div class="filters">
+    <div><label class="title" for="f-cohort">첫 구매한 달</label><select id="f-cohort"></select> <span class="kpi-note" id="f-prev"></span></div>
+    <div id="f-seg"><label class="title">고객 유형</label></div>
+  </div>
+
+  <div class="callout" id="callout"></div>
+
+  <section class="kpis">
+    <div class="card"><div class="kpi-label" id="k1-label">30일 재구매율</div><div class="kpi-value hero" id="k1"></div><div class="kpi-note" id="k1-note"></div></div>
+    <div class="card"><div class="kpi-label" id="k2-label">이전 달과 같은 고객 구성이었다면 재구매율</div><div class="kpi-value" id="k2"></div><div class="kpi-note" id="k2-note"></div></div>
+    <div class="card"><div class="kpi-label" id="k3-label">신규 고객</div><div class="kpi-value" id="k3"></div><div class="kpi-note" id="k3-note"></div></div>
+    <div class="card"><div class="kpi-label" id="k4-label">FALL_FIRST 쿠폰 고객 비중</div><div class="kpi-value" id="k4"></div><div class="kpi-note" id="k4-note"></div></div>
+  </section>
+
+  <section class="row">
+    <div class="card">
+      <h2>첫 구매한 달별 30일 재구매율</h2>
+      <p class="chart-sub">선택한 고객 유형 합계. 띠는 오차 범위(95%). 30일 관찰이 끝난 달만.</p>
+      <div id="c-trend"></div>
+    </div>
+    <div class="card">
+      <h2>첫 구매한 달별 고객 구성 — 누가 첫 구매를 했나</h2>
+      <p class="chart-sub">첫 유효 주문 달별 신규 고객 수, 고객 유형별.</p>
+      <div class="legend" id="legend-mix"></div>
+      <div id="c-mix"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:16px">
+    <h2 id="dot-title">고객 유형별 30일 재구매율</h2>
+    <p class="chart-sub">● 고른 달에 첫 구매한 고객 (가로선 = 오차 범위(95%)) · ○ 이전 달에 첫 구매한 고객. 유형 안에서는 재구매가 거의 그대로인지 본다.</p>
+    <div id="c-dot"></div>
+  </section>
+
+  <section class="card">
+    <h2>첫 구매한 달 × 고객 유형 표</h2>
+    <p class="chart-sub">열 이름을 누르면 정렬. 회색 행은 30일 관찰이 아직 끝나지 않은 달이라 재구매율을 표시하지 않는다.</p>
+    <div class="table-wrap" id="tbl"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const DATA = {"asof": "2026-10-31", "data_start": "2026-06-01", "observe_until": "2026-10-02 00:00", "exclusion": {"total": 8238, "canceled": 602, "slip_only": 0, "offset_only": 1, "canceled_and_slip": 1, "valid": 7635}, "n_members": 5057, "segments": ["organic", "search_ad", "referral", "social_ad", "social_ad + FALL_FIRST"], "cohorts": [{"cohort": "2026-06", "n": 648, "observed": 648, "complete": true}, {"cohort": "2026-07", "n": 830, "observed": 830, "complete": true}, {"cohort": "2026-08", "n": 824, "observed": 824, "complete": true}, {"cohort": "2026-09", "n": 1835, "observed": 1835, "complete": true}, {"cohort": "2026-10", "n": 920, "observed": 60, "complete": false}], "cells": [{"cohort": "2026-06", "segment": "organic", "n": 291, "k": 85, "observed": 291, "amount": 19477700}, {"cohort": "2026-06", "segment": "referral", "n": 78, "k": 17, "observed": 78, "amount": 5060500}, {"cohort": "2026-06", "segment": "search_ad", "n": 179, "k": 45, "observed": 179, "amount": 11622400}, {"cohort": "2026-06", "segment": "social_ad", "n": 100, "k": 11, "observed": 100, "amount": 6519200}, {"cohort": "2026-07", "segment": "organic", "n": 361, "k": 109, "observed": 361, "amount": 24714500}, {"cohort": "2026-07", "segment": "referral", "n": 103, "k": 29, "observed": 103, "amount": 6118700}, {"cohort": "2026-07", "segment": "search_ad", "n": 256, "k": 77, "observed": 256, "amount": 16412100}, {"cohort": "2026-07", "segment": "social_ad", "n": 110, "k": 4, "observed": 110, "amount": 6751600}, {"cohort": "2026-08", "segment": "organic", "n": 397, "k": 109, "observed": 397, "amount": 25222900}, {"cohort": "2026-08", "segment": "referral", "n": 80, "k": 27, "observed": 80, "amount": 5310200}, {"cohort": "2026-08", "segment": "search_ad", "n": 237, "k": 66, "observed": 237, "amount": 14163900}, {"cohort": "2026-08", "segment": "social_ad", "n": 110, "k": 19, "observed": 110, "amount": 7159400}, {"cohort": "2026-09", "segment": "organic", "n": 352, "k": 101, "observed": 352, "amount": 22589000}, {"cohort": "2026-09", "segment": "referral", "n": 85, "k": 32, "observed": 85, "amount": 5245000}, {"cohort": "2026-09", "segment": "search_ad", "n": 223, "k": 70, "observed": 223, "amount": 14785000}, {"cohort": "2026-09", "segment": "social_ad", "n": 117, "k": 13, "observed": 117, "amount": 7147000}, {"cohort": "2026-09", "segment": "social_ad + FALL_FIRST", "n": 1058, "k": 91, "observed": 1058, "amount": 53717520}, {"cohort": "2026-10", "segment": "organic", "n": 406, "k": 72, "observed": 19, "amount": 25047100}, {"cohort": "2026-10", "segment": "referral", "n": 79, "k": 14, "observed": 3, "amount": 4921300}, {"cohort": "2026-10", "segment": "search_ad", "n": 225, "k": 25, "observed": 7, "amount": 15212000}, {"cohort": "2026-10", "segment": "social_ad", "n": 136, "k": 18, "observed": 4, "amount": 8115200}, {"cohort": "2026-10", "segment": "social_ad + FALL_FIRST", "n": 74, "k": 9, "observed": 27, "amount": 3008560}]};
+
+const SLOTS = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'];
+const segColor = s => `var(${SLOTS[DATA.segments.indexOf(s) % SLOTS.length]})`;
+const pct = (x, d = 1) => (x == null || isNaN(x)) ? '–' : (x * 100).toFixed(d) + '%';
+const num = x => x.toLocaleString('ko-KR');
+const won = x => (x == null || isNaN(x)) ? '–' : Math.round(x).toLocaleString('ko-KR') + '원';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NS = 'http://www.w3.org/2000/svg';
+const mon = c => `${Number(c.slice(5))}월`;
+
+function wilson(k, n, z = 1.96) {
+  if (!n) return [NaN, NaN];
+  const p = k / n, d = 1 + z * z / n;
+  const c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+  return [c - h, c + h];
+}
+
+const cohortInfo = Object.fromEntries(DATA.cohorts.map(c => [c.cohort, c]));
+const allCohorts = DATA.cohorts.map(c => c.cohort);
+const complete = DATA.cohorts.filter(c => c.complete).map(c => c.cohort);
+const state = { cohort: complete[complete.length - 1], segs: new Set(DATA.segments) };
+
+function cell(cohort, seg) {
+  return DATA.cells.find(c => c.cohort === cohort && c.segment === seg) || { n: 0, k: 0, observed: 0, amount: 0 };
+}
+function agg(cohort, segs) {
+  let n = 0, k = 0, amount = 0;
+  for (const s of segs) { const c = cell(cohort, s); n += c.n; k += c.k; amount += c.amount; }
+  return { n, k, amount, rate: n ? k / n : NaN };
+}
+const prevOf = c => { const i = allCohorts.indexOf(c); return i > 0 ? allCohorts[i - 1] : null; };
+const sel = () => DATA.segments.filter(s => state.segs.has(s));
+
+// ---------- tooltip ----------
+const tip = document.getElementById('tip');
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.innerHTML = t.getAttribute('data-tip');
+  tip.style.display = 'block';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function svgRoot(host, W, H) {
+  host.innerHTML = '';
+  return el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' }, host);
+}
+function niceMax(v, step) { return Math.max(step, Math.ceil(v / step) * step); }
+
+// ---------- filters ----------
+function buildFilters() {
+  const fc = document.getElementById('f-cohort');
+  for (const c of complete.slice().reverse()) {
+    const o = document.createElement('option'); o.value = c; o.textContent = c; fc.appendChild(o);
+  }
+  fc.value = state.cohort;
+  fc.onchange = () => { state.cohort = fc.value; render(); };
+  const fs = document.getElementById('f-seg');
+  for (const s of DATA.segments) {
+    const lab = document.createElement('label'); lab.className = 'chip';
+    lab.innerHTML = `<input type="checkbox" checked><span class="sw" style="background:${segColor(s)}"></span>${esc(s)}`;
+    lab.querySelector('input').onchange = e => {
+      if (e.target.checked) state.segs.add(s); else state.segs.delete(s);
+      if (!state.segs.size) { state.segs.add(s); e.target.checked = true; }
+      render();
+    };
+    fs.appendChild(lab);
+  }
+}
+
+// ---------- KPIs + callout ----------
+function standardized(cur, prev, segs) {
+  // 기준 코호트의 유형별 재구매율에 이전 달 구성비를 적용. 두 달 모두 있는 유형만.
+  const common = segs.filter(s => cell(cur, s).n && cell(prev, s).n);
+  const wsum = common.reduce((a, s) => a + cell(prev, s).n, 0);
+  if (!wsum) return NaN;
+  return common.reduce((a, s) => a + cell(prev, s).n / wsum * (cell(cur, s).k / cell(cur, s).n), 0);
+}
+function renderKPIs() {
+  const cur = state.cohort, prev = prevOf(cur), segs = sel();
+  const a = agg(cur, segs), b = prev ? agg(prev, segs) : null;
+  document.getElementById('f-prev').textContent = prev ? `이전 달 ${prev}과 비교` : '';
+  const delta = (x, y) => {
+    if (y == null || isNaN(x) || isNaN(y)) return '';
+    const d = (x - y) * 100, cls = d >= 0 ? 'delta-up' : 'delta-down';
+    return `<span class="${cls}">${d >= 0 ? '▲ +' : '▼ '}${d.toFixed(1)}%포인트</span> vs ${prev} (${pct(y)})`;
+  };
+  document.getElementById('k1-label').textContent = `${cur}에 첫 구매한 고객 30일 재구매율`;
+  document.getElementById('k1').textContent = pct(a.rate);
+  document.getElementById('k1-note').innerHTML = delta(a.rate, b && b.rate);
+
+  const std = prev ? standardized(cur, prev, segs) : NaN;
+  document.getElementById('k2').textContent = pct(std);
+  document.getElementById('k2-label').textContent = prev ? `${mon(prev)}과 같은 고객 구성이었다면 재구매율` : '이전 달과 같은 고객 구성이었다면 재구매율';
+  document.getElementById('k2-note').innerHTML = isNaN(std) ? '비교할 이전 달이 없음' :
+    `${mon(cur)} 고객 유형별 재구매율에 ${mon(prev)} 고객 비율을 적용한 값. ${mon(prev)} 실제 ${pct(b.rate)}와 비교`;
+
+  document.getElementById('k3-label').textContent = `${cur} 신규 고객`;
+  document.getElementById('k3').textContent = num(a.n) + '명';
+  document.getElementById('k3-note').innerHTML = b && b.n ? `${prev} ${num(b.n)}명 대비 ${a.n >= b.n ? '+' : ''}${((a.n / b.n - 1) * 100).toFixed(0)}%` : '';
+
+  const coupon = segs.filter(s => s.includes('FALL_FIRST'));
+  const ca = agg(cur, coupon);
+  document.getElementById('k4-label').textContent = `${cur} FALL_FIRST 쿠폰 고객 비중`;
+  document.getElementById('k4').textContent = a.n ? pct(ca.n / a.n, 0) : '–';
+  document.getElementById('k4-note').textContent = coupon.length
+    ? `${num(ca.n)}명 · 이들의 재구매율 ${pct(ca.rate)}` : '쿠폰 고객 유형이 필터에서 빠져 있음';
+
+  // 한 줄 요약: 하락/상승 중 구성 효과
+  const co = document.getElementById('callout');
+  if (!b || !b.n) { co.textContent = `${cur}에 첫 구매한 고객 재구매율 ${pct(a.rate)}.`; return; }
+  const gap = a.rate - b.rate, mix = isNaN(std) ? NaN : a.rate - std;
+  let txt = `<b>${cur}</b> 신규 고객의 30일 재구매율은 <b>${pct(a.rate)}</b>로 ${prev}(${pct(b.rate)})보다 <b>${Math.abs(gap * 100).toFixed(1)}%포인트</b> ${gap < 0 ? '낮다' : '높다'}.`;
+  // 쉬운 말 설명: 쿠폰 고객 비중과 그들의 재구매율
+  const others = agg(cur, segs.filter(s => !coupon.includes(s)));
+  if (ca.n && others.n) {
+    const share = ca.n / a.n, lower = ca.rate < others.rate;
+    txt += ` 새로 산 고객 10명 중 약 ${Math.round(share * 10)}명(<b>${pct(share, 0)}</b>, ${num(ca.n)}명)이 FALL_FIRST 쿠폰으로 처음 산 사람인데,` +
+      ` 이들 중 30일 안에 다시 산 사람은 <b>${pct(ca.rate)}</b>뿐이다(쿠폰 없이 산 고객은 ${pct(others.rate)}).` +
+      ` 다시 사는 사람이 ${lower ? '적은' : '많은'} 쿠폰 고객이 많이 들어와서 평균이 ${lower ? '내려갔다' : '올라갔다'}.`;
+  }
+  if (!isNaN(mix)) {
+    // 쉬운 말: 이전 달과 같은 비율로 고객이 들어왔다면? (2%p 안쪽이면 '거의 같다')
+    const d = std - b.rate;
+    const cmp = Math.abs(d) < 0.02 ? `${mon(prev)}과 거의 같았을 것이다`
+      : `${mon(prev)}(${pct(b.rate)})보다 ${Math.abs(d * 100).toFixed(1)}%포인트 ${d > 0 ? '높았을' : '낮았을'} 것이다`;
+    txt += ` ${mon(cur)}에도 ${mon(prev)}과 같은 비율로 고객이 들어왔다면 재구매율은 <b>${pct(std)}</b>로 ${cmp}.`;
+  }
+  co.innerHTML = txt;
+}
+
+// ---------- trend line ----------
+function renderTrend() {
+  const host = document.getElementById('c-trend'), segs = sel();
+  const W = 520, H = 280, m = { l: 44, r: 20, t: 16, b: 34 };
+  const svg = svgRoot(host, W, H);
+  const pts = complete.map(c => { const a = agg(c, segs); const [lo, hi] = wilson(a.k, a.n); return { c, ...a, lo, hi }; });
+  const ymax = niceMax(Math.max(...pts.map(p => isNaN(p.hi) ? 0 : p.hi)), 0.1);
+  const x = i => m.l + (pts.length === 1 ? (W - m.l - m.r) / 2 : i * (W - m.l - m.r) / (pts.length - 1));
+  const y = v => m.t + (1 - v / ymax) * (H - m.t - m.b);
+  for (let v = 0; v <= ymax + 1e-9; v += 0.1) {
+    el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1 }, svg);
+    el('text', { x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'tick' }, svg).textContent = Math.round(v * 100) + '%';
+  }
+  const valid = pts.filter(p => p.n);
+  if (valid.length > 1) {
+    const band = valid.map(p => `${x(pts.indexOf(p))},${y(p.hi)}`).concat(valid.slice().reverse().map(p => `${x(pts.indexOf(p))},${y(p.lo)}`));
+    el('polygon', { points: band.join(' '), fill: 'var(--ink)', 'fill-opacity': 0.08 }, svg);
+    el('polyline', { points: valid.map(p => `${x(pts.indexOf(p))},${y(p.rate)}`).join(' '), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+  }
+  pts.forEach((p, i) => {
+    el('text', { x: x(i), y: H - 12, 'text-anchor': 'middle', class: 'tick', 'font-weight': p.c === state.cohort ? 700 : 400 }, svg).textContent = p.c;
+    if (!p.n) return;
+    const isSel = p.c === state.cohort;
+    const g = el('g', { 'data-tip': `<b>${p.c}에 첫 구매한 고객</b><br>재구매율 ${pct(p.rate)} (오차 범위(95%) ${pct(p.lo)}–${pct(p.hi)})<br>${num(p.k)} / ${num(p.n)}명` }, svg);
+    el('circle', { cx: x(i), cy: y(p.rate), r: 14, fill: 'transparent' }, g);
+    el('circle', { cx: x(i), cy: y(p.rate), r: isSel ? 6 : 4.5, fill: 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, g);
+    if (isSel || i === pts.length - 1) {
+      el('text', { x: x(i), y: y(p.hi) - 8, 'text-anchor': 'middle', class: 'lbl', 'font-weight': 600 }, svg).textContent = pct(p.rate);
+    }
+  });
+  const pend = DATA.cohorts.filter(c => !c.complete);
+  if (pend.length) {
+    const p = document.createElement('p'); p.className = 'chart-sub'; p.style.marginTop = '6px';
+    p.textContent = '관찰 중이라 제외: ' + pend.map(c => `${c.cohort} (${num(c.n)}명 중 ${num(c.observed)}명만 30일 경과)`).join(', ');
+    host.appendChild(p);
+  }
+}
+
+// ---------- composition stacked columns ----------
+function renderMix() {
+  const host = document.getElementById('c-mix'), segs = sel();
+  document.getElementById('legend-mix').innerHTML = segs.map(s => `<span><i class="sw" style="background:${segColor(s)}"></i>${esc(s)}</span>`).join('');
+  const W = 520, H = 262, m = { l: 44, r: 12, t: 22, b: 34 };
+  const svg = svgRoot(host, W, H);
+  const tot = allCohorts.map(c => agg(c, segs).n);
+  const ymax = niceMax(Math.max(...tot), 500);
+  const y = v => m.t + (1 - v / ymax) * (H - m.t - m.b);
+  for (let v = 0; v <= ymax; v += 500) {
+    el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? 'var(--axis)' : 'var(--grid)' }, svg);
+    el('text', { x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'tick' }, svg).textContent = num(v);
+  }
+  const slot = (W - m.l - m.r) / allCohorts.length, bw = 24, GAP = 2;
+  allCohorts.forEach((c, i) => {
+    const cx = m.l + slot * (i + 0.5), x0 = cx - bw / 2;
+    let acc = 0;
+    const parts = segs.map(s => ({ s, n: cell(c, s).n })).filter(p => p.n);
+    parts.forEach((p, j) => {
+      const yTop = y(acc + p.n), yBot = y(acc), top = j === parts.length - 1;
+      const h = Math.max(0, yBot - yTop - (j > 0 ? GAP : 0));
+      const yb = yTop + h; acc += p.n;
+      const r = top ? Math.min(4, h) : 0;
+      const d = `M${x0},${yb} V${yTop + r} Q${x0},${yTop} ${x0 + r},${yTop} H${x0 + bw - r} Q${x0 + bw},${yTop} ${x0 + bw},${yTop + r} V${yb} Z`;
+      const share = tot[i] ? p.n / tot[i] : 0;
+      el('path', { d, fill: segColor(p.s), 'data-tip': `<b>${c} · ${esc(p.s)}</b><br>${num(p.n)}명 (${pct(share, 0)})` }, svg);
+    });
+    el('text', { x: cx, y: y(tot[i]) - 6, 'text-anchor': 'middle', class: 'lbl' }, svg).textContent = num(tot[i]);
+    el('text', { x: cx, y: H - 12, 'text-anchor': 'middle', class: 'tick', 'font-weight': c === state.cohort ? 700 : 400 }, svg).textContent = c + (cohortInfo[c].complete ? '' : '*');
+  });
+  // 넓은 투명 히트 영역은 막대 자체가 좁아서 생략: 막대 조각마다 툴팁.
+}
+
+// ---------- dot plot by segment ----------
+function renderDots() {
+  const host = document.getElementById('c-dot'), cur = state.cohort, prev = prevOf(cur);
+  document.getElementById('dot-title').textContent = `고객 유형별 30일 재구매율 — ${cur}${prev ? ' vs ' + prev : ''}`;
+  const rows = sel().map(s => ({ s, a: cell(cur, s), b: prev ? cell(prev, s) : { n: 0, k: 0 } }));
+  rows.push({ s: '선택 합계', a: agg(cur, sel()), b: prev ? agg(prev, sel()) : { n: 0, k: 0 }, total: true });
+  const rh = 36, m = { l: 250, r: 150, t: 10, b: 30 }, W = 1100, H = m.t + rows.length * rh + m.b;
+  const svg = svgRoot(host, W, H);
+  const allHi = rows.flatMap(r => [r.a.n ? wilson(r.a.k, r.a.n)[1] : 0, r.b.n ? r.b.k / r.b.n : 0]);
+  const xmax = niceMax(Math.max(...allHi), 0.1);
+  const x = v => m.l + v / xmax * (W - m.l - m.r);
+  for (let v = 0; v <= xmax + 1e-9; v += 0.1) {
+    el('line', { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, stroke: v === 0 ? 'var(--axis)' : 'var(--grid)' }, svg);
+    el('text', { x: x(v), y: H - 10, 'text-anchor': 'middle', class: 'tick' }, svg).textContent = Math.round(v * 100) + '%';
+  }
+  rows.forEach((r, i) => {
+    const cy = m.t + i * rh + rh / 2, col = r.total ? 'var(--ink)' : segColor(r.s);
+    if (r.total) el('line', { x1: 0, x2: W, y1: cy - rh / 2, y2: cy - rh / 2, stroke: 'var(--axis)' }, svg);
+    const ra = r.a.n ? r.a.k / r.a.n : NaN, rb = r.b.n ? r.b.k / r.b.n : NaN;
+    el('rect', { x: 0, y: cy - 6, width: 10, height: 10, rx: 3, fill: col }, svg);
+    el('text', { x: 16, y: cy + 4, class: 'lbl', 'font-weight': r.total ? 600 : 400 }, svg).textContent = r.s;
+    el('text', { x: m.l - 12, y: cy + 4, 'text-anchor': 'end', class: 'lbl2' }, svg).textContent = `n=${num(r.a.n)}`;
+    const [lo, hi] = wilson(r.a.k, r.a.n);
+    const tipTxt = `<b>${esc(r.s)}</b><br>${cur}: ${pct(ra)} (${num(r.a.k)}/${num(r.a.n)}명, 오차 범위(95%) ${pct(lo)}–${pct(hi)})` +
+      (prev ? `<br>${prev}: ${r.b.n ? pct(rb) + ` (${num(r.b.k)}/${num(r.b.n)}명)` : '고객 없음'}` : '');
+    const g = el('g', { 'data-tip': tipTxt }, svg);
+    el('rect', { x: m.l, y: cy - rh / 2, width: W - m.l - m.r, height: rh, fill: 'transparent' }, g);
+    if (!isNaN(ra) && !isNaN(rb)) el('line', { x1: x(rb), x2: x(ra), y1: cy, y2: cy, stroke: 'var(--axis)', 'stroke-width': 2 }, g);
+    if (r.a.n) el('line', { x1: x(lo), x2: x(hi), y1: cy, y2: cy, stroke: col, 'stroke-width': 2, 'stroke-opacity': 0.45, 'stroke-linecap': 'round' }, g);
+    if (!isNaN(rb)) el('circle', { cx: x(rb), cy, r: 5, fill: 'var(--surface)', stroke: col, 'stroke-width': 2 }, g);
+    if (!isNaN(ra)) el('circle', { cx: x(ra), cy, r: 6, fill: col, stroke: 'var(--surface)', 'stroke-width': 2 }, g);
+    el('text', { x: W - m.r + 12, y: cy + 4, class: 'lbl', 'font-weight': r.total ? 600 : 400 }, svg).textContent =
+      pct(ra) + (prev ? (isNaN(rb) ? '  (이전 없음)' : `  (${prev.slice(5)}월 ${pct(rb)})`) : '');
+  });
+}
+
+// ---------- table ----------
+const tblState = { key: null, dir: -1 };
+function renderTable() {
+  const segs = sel(), rows = [];
+  for (const c of allCohorts) {
+    for (const s of segs) { const x = cell(c, s); if (x.n) rows.push({ c, s, ...x }); }
+    rows.push({ c, s: '합계', ...agg(c, segs), sub: true });
+  }
+  rows.forEach(r => { r.rate = r.n ? r.k / r.n : NaN; [r.lo, r.hi] = wilson(r.k, r.n); r.avg = r.n ? r.amount / r.n : NaN; r.done = cohortInfo[r.c].complete; });
+  const cols = [
+    ['c', '첫 구매한 달'], ['s', '고객 유형'], ['n', '신규 고객'], ['k', '30일 재구매'], ['rate', '재구매율'], ['lo', '오차 범위(95%)'], ['avg', '평균 첫 주문 금액'], ['done', '30일 관찰'],
+  ];
+  let view = rows;
+  if (tblState.key) view = rows.slice().sort((a, b) => {
+    const A = a[tblState.key], B = b[tblState.key];
+    return (A < B ? -1 : A > B ? 1 : 0) * tblState.dir;
+  });
+  let h = '<table><thead><tr>' + cols.map(([k, l]) => `<th data-k="${k}">${l}${tblState.key === k ? (tblState.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr></thead><tbody>';
+  for (const r of view) {
+    h += `<tr class="${r.sub ? 'subtotal' : ''} ${r.done ? '' : 'pending'}"><td>${r.c}</td><td>${r.sub ? '합계' : `<i class="sw" style="background:${segColor(r.s)}"></i> ${esc(r.s)}`}</td>` +
+      `<td>${num(r.n)}</td><td>${r.done ? num(r.k) : '–'}</td><td>${r.done ? pct(r.rate) : '관찰 중'}</td><td>${r.done ? `${pct(r.lo)}–${pct(r.hi)}` : '–'}</td><td>${won(r.avg)}</td><td>${r.done ? '완료' : `진행 중 (${num(cohortInfo[r.c].observed)}/${num(cohortInfo[r.c].n)})`}</td></tr>`;
+  }
+  const host = document.getElementById('tbl');
+  host.innerHTML = h + '</tbody></table>';
+  host.querySelectorAll('th').forEach(th => th.onclick = () => {
+    const k = th.dataset.k;
+    tblState.dir = tblState.key === k ? -tblState.dir : -1; tblState.key = k; renderTable();
+  });
+}
+
+function renderStatic() {
+  const e = DATA.exclusion;
+  document.getElementById('asof').innerHTML = `데이터 ${DATA.data_start} ~ <b>${DATA.asof}</b><br>신규 고객 ${num(DATA.n_members)}명 · 유효 주문 ${num(e.valid)}건`;
+  document.getElementById('foot').innerHTML = `<b>어떻게 셌나</b> (정의: input/context.md, 재무팀·CRM팀 합의)<ul>
+    <li>유효 주문: 전체 ${num(e.total)}건 − ① canceled ${num(e.canceled)}건 (C 전표와 겹친 ${e.canceled_and_slip}건 포함) − ② C 전표 추가 ${e.slip_only}건 − ③ 취소 전표가 상쇄한 원 주문 ${e.offset_only}건 = <b>${num(e.valid)}건</b></li>
+    <li>고객 = member_id. customer_id는 주문마다 새로 붙으므로 customers.csv로 회원에 연결.</li>
+    <li>첫 구매한 달 = 첫 유효 주문 시각의 달. 30일 재구매 = 첫 주문 시각 &lt; t ≤ 첫 주문 시각 + 30일에 유효 주문 1건 이상.</li>
+    <li>재구매율 비교는 30일 관찰이 끝난 달만 (첫 주문이 ${DATA.observe_until} 이전). * 표시 달은 관찰 중.</li>
+    <li>고객 유형 = 가입 채널(members.signup_channel) + 첫 유효 주문에 FALL_FIRST 쿠폰을 썼는지. 평균 첫 주문 금액 = qty × unit_price (쿠폰 할인 후).</li>
+    <li>교육용 합성 데이터. 생성: analysis/build_dashboard.py</li></ul>`;
+}
+
+function render() { renderKPIs(); renderTrend(); renderMix(); renderDots(); renderTable(); }
+buildFilters(); renderStatic(); render();
+</script>
+</body>
+</html>
